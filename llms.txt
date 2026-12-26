@@ -1,0 +1,159 @@
+# Z-GIF
+
+> Pure-Pascal GIF87a / GIF89a codec library with full LZW, exact palette and median-cut quantisation, Floyd-Steinberg dithering, delta-optimised animation encoding, frame-compositing decoding (disposal 0..3) and a Z.MemoryRaster.TMRaster facade. Repository includes the complete Z-framework base and MemoryRaster raster-library dependency closure (`dep\`). License: GPL-3.0-or-later.
+
+## Summary
+
+- Language: Object Pascal (FPC 3.2.2 / Lazarus and Delphi 37 syntax), pure Pascal codec, no C libraries or external DLLs.
+- Repository layout: `src\` (GIF codec, 5 `.pas` files, units named `GIF.*`), `dep\` (Z-framework base + raster library closure, 304 files incl. 194 `.pas`, 105 `.inc`, 2 `.obj`, 1 `.RES`), `demo\` (3 Lazarus/FPC labs + `pmmake.pms` + screenshots), `tests\` (`gif_selfcheck.pas`), `source-data\` (CodeBuilder config and PRU job).
+- Namespace: `GIF.*` for the codec; `Z.*` kept unchanged in `dep\`. Unit rename rule was `Z.MediaKit.GIF.*` -> `GIF.*` (5 unit rules, 0 symbol, 0 custom).
+- License: GPL-3.0-or-later (root `LICENSE`); original pure-Pascal codec with no third-party codec lineage; third-party components live only in `dep\` and are listed in `THIRD_PARTY_NOTICES.md` + `LICENSES/`.
+
+## Key facts
+
+- Codec scope: GIF87a and GIF89a decoding; GIF89a single-image and animation encoding; LZW implemented from scratch (`GIF.LZW`); pixels cross the public API as `Z.MemoryRaster.TMRaster` (32-bit `TRColor`, memory bytes B,G,R,A, alpha in high byte).
+- Core APIs:
+  - `TGIFDecoder` (`GIF.Decoder.pas`): `LoadFromFile` / `LoadFromStream` / `LoadFromMemory(TBytes)`; `Clear`; properties `Loaded`, `Info: TGIFInfo`, `Version`, `Width`, `Height`, `FrameCount`, `LoopCount`, `HasLoopExtension`, `Comment`, `Application`, `TransparentBackground` (default True: untouched pixels have alpha 0); `FrameInfo(Index): TGIFFrameInfo`; `DecodeIndices(Index): TBytes`; `FramePalette(Index)`; `GlobalPalette`; `RenderFrame(Index, TMRaster)`; `RenderFrameRaster(Index): TMRaster`.
+  - `TGIFEncoder` (`GIF.Encoder.pas`): `Reset`; `AddFrame(TMRaster, ADelayCs = GIFDefaultDelayCs)`; `EncodeToBytes: TBytes`; `SaveToStream`; `SaveToFile`; `Options: TGIFEncoderOptions` (fields `MaxColors` 2..256 default 256, `Dither` default False, `OptimizeFrames` default True, `Interlaced`, `LoopCount` 0=forever / <0 omit NETSCAPE2.0, `AlphaThreshold` default 128, `Comment: string`); properties `FrameCount`, `CanvasWidth`, `CanvasHeight`.
+  - Encoder helpers: `EncodeRasterToGIFBytes(ARaster, ADelayCs, ADither)`; `SaveRasterAsGIFFile(FileName, ARaster, ADelayCs, ADither)`; `SaveRastersAsGIFFile(FileName, ARasters, ADelayCs, ALoopCount, ADither): Int64`.
+  - `GIF` facade (`GIF.pas`): `GIFIsGIF` / `GIFIsGIFBytes` / `GIFIsGIFFile`; `GIFInfoFromMemory` / `GIFInfoFromBytes` / `GIFInfoFromFile`; `GIFToRaster` / `GIFBytesToRaster` / `GIFFileToRaster` (AFrameIndex default 0); `GIFToRasters` / `GIFBytesToRasters` / `GIFFileToRasters` (returns `TRasterArray`, caller disposes each); `RasterToGIFBytes` / `RastersToGIFBytes`; `RasterToGIFFile` / `RastersToGIFFile`.
+  - Low-level LZW (`GIF.LZW.pas`): `GIFLZWEncode(const AIndices: TBytes; AMinCodeSize: Integer): TBytes`; `GIFLZWDecode(const AData: TBytes; AOffset, ACount, AMinCodeSize, AExpectedCount: Integer; out AIndices: TBytes)`.
+  - Types (`GIF.Types.pas`): `EGIFError` (class of `Core_Exception`), `TGIFVersion` (`gvGIF87a`, `gvGIF89a`), `TGIFColor` (R,G,B), `TGIFColorArray`, `TGIFDisposalMethod` (`gdmUnspecified`, `gdmKeep`, `gdmRestoreBackground`, `gdmRestorePrevious`), `TGIFFrameInfo`, `TGIFInfo`; constants `GIFMaxColors=256`, `GIFMaxCodeCount=4096`, `GIFNoTransparent=-1`; helpers `InitGIFFrameInfo`, `GIFReadU16LE`, `GIFWriteU16LE`, `GIFColorRGB`, `GIFColorDistance`, `GIFReadPalette`, `GIFPaletteSizeFromPacked`, `GIFPackedFromPaletteSize`, `GIFVersionName`, `GIFDisposalName`.
+- Build paths: add `src\` and `dep\` to the unit search path (`-Fu`, Lazarus `OtherUnitFiles`, Delphi `-U`); include directives are source-relative (`{$I ..\dep\Z.Define.inc}`, `{$I Z.Define.inc}` in dep). Delphi uses `-NS"System;Vcl;Winapi;Data"`.
+- Size: `src\` 5 Pascal units (~2,640 code lines); `demo\` 8 `.pas`/`.lpr` (~1,712 code lines); `tests\` 1 `.pas` (615 code lines); `dep\` 299 `.pas`/`.inc` (~217,707 code lines); whole repo 222,674 code lines / 288,881 physical lines / 313 code files, 100% Pascal.
+
+## Capabilities
+
+- Decode: full GIF87a/89a block parsing (header, LSD, GCT, GCE, Comment, Application/NETSCAPE2.0 loop, Image Descriptor, LCT, 4-pass interlace, LZW sub-blocks, trailer); disposal 0..3 compositing with incremental cache; transparency; `TransparentBackground` switch; metadata (`TGIFInfo`, `TGIFFrameInfo`); raw palette indices and palettes.
+- Encode: exact lossless palette when distinct colours fit `MaxColors`; otherwise 5:5:5 histogram median cut into `MaxColors` boxes + 2 Lloyd k-means iterations + 32,768-entry nearest-colour LUT; optional Floyd-Steinberg dithering; optional interlacing; alpha threshold to transparent index; comment extension; GIF89a looping (0 infinite, N repeat, <0 omit); single-frame and animation helpers.
+- Animation optimisation: `OptimizeFrames=True` compares against the previous frame pixel-exactly, writes only the changed bounding box and marks unchanged pixels inside the box transparent; identical consecutive frames become a 1×1 transparent frame keeping the delay; disposal always keep (1).
+- Robustness: `EGIFError` on empty/garbage data, invalid LZW code, out-of-range frame index, invalid LZW index, nil raster, canvas mismatch, no frames.
+- Three Lazarus/FPC LCL labs with unattended `-smoke` self-tests (48 / 22 / 21 checks) and screenshots; console self-check `tests/gif_selfcheck.pas` (41 checks on Windows incl. optional external samples; 29 on Linux without samples).
+
+## Quick start
+
+```pascal
+uses SysUtils, Z.MemoryRaster, GIF;
+
+var
+  R, F: TMRaster;
+begin
+  R := TMRaster.Create;
+  try
+    R.LoadFromFile('poster.png');
+    RasterToGIFFile('poster.gif', R, False);
+  finally
+    DisposeObject(R);
+  end;
+
+  F := GIFFileToRaster('poster.gif', 0);
+  try
+    F.SaveToPNGFile('poster_frame0.png');
+  finally
+    DisposeObject(F);
+  end;
+end;
+```
+
+Animation (streaming encoder):
+
+```pascal
+uses SysUtils, Z.Core, Z.MemoryRaster, GIF.Types, GIF.Encoder;
+
+var Enc: TGIFEncoder; opt: TGIFEncoderOptions;
+begin
+  Enc := TGIFEncoder.Create;
+  try
+    opt := Enc.Options;
+    opt.MaxColors := 256; opt.OptimizeFrames := True; opt.LoopCount := 0;
+    Enc.Options := opt;
+    // Enc.AddFrame(Frame0, 8); // 1/100 s per frame
+    // Enc.AddFrame(Frame1, 8);
+    Enc.SaveToFile('anim.gif');
+  finally
+    DisposeObject(Enc);
+  end;
+end;
+```
+
+Build demos:
+
+```bat
+pmmake demo\pmmake.pms --build --mode=Release
+demo\Binary\_001_GIF_InspectorLab.exe -smoke
+demo\Binary\_002_GIF_EncoderLab.exe -smoke
+demo\Binary\_003_GIF_AnimatorLab.exe -smoke
+```
+
+Console self-check:
+
+```bat
+fpc -Mdelphi -Fu src -Fu dep -FU build\units -FE build\out tests\gif_selfcheck.pas
+build\out\gif_selfcheck.exe build\out
+```
+
+## API / unit map
+
+- `GIF.Types.pas` — shared records/types (`TGIFColor`, `TGIFFrameInfo`, `TGIFInfo`, `TGIFVersion`, `TGIFDisposalMethod`, `EGIFError`), byte and palette helpers.
+- `GIF.LZW.pas` — `GIFLZWEncode`, `GIFLZWDecode`; LSB-first variable code width, early change, dictionary reset at 4096 codes.
+- `GIF.Decoder.pas` — `TGIFDecoder`, `TGIFFrameData`; parser, LZW frame decoding, 4-pass de-interlace, disposal-aware compositor to `TMRaster`.
+- `GIF.Encoder.pas` — `TGIFEncoder`, `TGIFEncoderOptions`, `GIFDefaultDelayCs=10`, `EncodeRasterToGIFBytes`, `SaveRasterAsGIFFile`, `SaveRastersAsGIFFile`; palette pipeline (exact / median cut + k-means / LUT / dithering), delta crop, GIF89a writer.
+- `GIF.pas` — facade functions (`GIFIsGIF*`, `GIFInfoFrom*`, `GIF*ToRaster(s)`, `Raster(s)ToGIF*`), `TRasterArray`.
+
+Dependencies (`dep\`): Z-framework base (`Z.Core`, `Z.PascalStrings`, `Z.UPascalStrings`, `Z.UnicodeMixedLib`, `Z.MemoryStream`, `Z.Geometry2D/3D`, `Z.Status`, `Z.Json`, `Z.ZDB2`, `Z.Cipher`, `Z.AES`, `Z.MD5` + `.obj`, `Z.Define.inc`) and raster library (`Z.MemoryRaster` + PNG/JPEG/WEBP/JPEG-LS units, `Z.Agg.*` vector backend, `MemoryRaster_DefaultFont.RES` font resource). See `dep\README.md`.
+
+## Repository index
+
+- `README.md` / `README_en.md` — Chinese / English documentation, dependency explanation, build steps, license, screenshot gallery at the end.
+- `llms.txt` — this machine-readable overview.
+- `LICENSE` — GPL-3.0-or-later full text with author attribution header.
+- `LICENSE_OVERVIEW.md` — license summary and third-party breakdown.
+- `THIRD_PARTY_NOTICES.md` — third-party components, copyright and licenses.
+- `PLATFORM_COMPATIBILITY.md` — platform/compiler verification levels and results.
+- `LICENSES/` — third-party license texts and index (`LICENSES/README.md`).
+- `dep/README.md` / `dep/README_en.md` — dependency closure contents and compiler path configuration.
+- `demo/README.md` / `demo/README_en.md` — demo catalogue, build/run commands, screenshot links.
+- `tests/README.md` — console self-check build, coverage, latest results.
+- `source-data/README.md` / `source-data/README_en.md` — build and rename inputs, original paths, rerun preconditions.
+- `source-data/codebuilder/Z-GIF.code_cfg` — CodeBuilder export config (3 rules).
+- `source-data/pascal-unit-rewriter/job.json` — PRU job spec (5 unit renames).
+
+## Demos / screenshots
+
+- `demo\_001_GIF_InspectorLab` — parsing / metadata / frame compositing lab (built-in 4-frame GIF, Run All Checks 48 checks, Open GIF...); screenshot `demo\screenshots\_001_GIF_InspectorLab.jpg`.
+- `demo\_002_GIF_EncoderLab` — encoder / palette quantisation lab (exact palette, 256-colour quantise, dither, 16 colours, interlace, alpha, comment, errors; 22 checks; Save Source As GIF...); screenshot `demo\screenshots\_002_GIF_EncoderLab.jpg`.
+- `demo\_003_GIF_AnimatorLab` — animation / frame optimisation lab (delta crop, identical-frame degradation, loop control, playback; 21 checks; Play Preview, Save Clip As GIF...); screenshot `demo\screenshots\_003_GIF_AnimatorLab.jpg`.
+- All three support `-smoke` / `--auto`, write `<exe>_run.log` and `<exe>_screen.jpg` (quality-50 JPG) and exit with the self-test result.
+
+## Verification
+
+- FPC 3.2.2 (Windows x64, Lazarus Release): `pmmake demo\pmmake.pms --build --mode=Release` builds 3/3 labs; `-smoke` self-tests 48 / 22 / 21 PASS, 0 FAIL, exit code 0. Console `gif_selfcheck` 41 PASS / 0 FAIL (incl. optional external GIF samples via `GIF_SAMPLES_DIR`), exit 0.
+- FPC 3.2.2 (Linux x86_64): `src` + `dep` compile (`fpcres` on PATH required); `gif_selfcheck` 29 PASS / 0 FAIL (3 external-sample checks SKIP without `GIF_SAMPLES_DIR`), exit 0; the 9 generated GIF outputs open in Pillow with matching size / frame count / loop count. LCL GUI demos were not built on Linux.
+- Delphi 37 (dcc64 and dcc32, Windows): `src` + `dep` compile; console check (exact-palette encode → sniff → `TGIFInfo` → per-pixel readback) 3 PASS / 0 FAIL, exit 0.
+- Quantisation quality measured in the encoder lab: 256-colour quantise PSNR ~35.6 dB, dithered ~33.5 dB, 16-colour ~20.9 dB; interlaced decode equals progressive pixel-exact.
+
+## Limits
+
+- GIF only: no PNG / JPEG / WebP / video codec (use Z-MediaKit or the raster library); no player, screen recorder, tray icon or global hotkey.
+- Decoder skips Plain Text Extension (does not render text) and ignores bytes after the trailer.
+- Encoder writes one global colour table per animation (no local colour tables); disposal is always keep (1); animation frames must all match the first frame's canvas size.
+- GIF palette is at most 256 colours with 1-bit transparency, so photographic sources show visible banding; dithering trades PSNR for smoother gradients.
+- `OptimizeFrames` writes 1×1 transparent frames for identical frames; a few older decoders handle their delay differently (common GIF ecosystem behaviour).
+- Pure-Pascal single-threaded encoding; very large canvases or thousands of frames should be benchmarked.
+- Linux x86_64 verified for library units and console self-check only; LCL GUI demos not built there; macOS / ARM / mobile and Delphi LCL untested.
+- `dep\` is a fixed dependency closure snapshot, not a general Z-framework SDK; modifying it is not recommended.
+- Most GIF/LZW patents have expired; the repository license grants no patent rights; no FTO analysis provided.
+
+## Related projects — the Z audio/video family
+
+Z family note: the repositories below have no mandatory code dependency on each other (each codec library is standalone) yet belong to one technical whole — the application frameworks gather the codec libraries into a complete pure-Pascal media stack. This repo (Z-GIF) is the basic image support library; Z-H264 and Z-H265 are the basic video support libraries; Z-MediaKit integrates this repo's GIF support as `Z.MediaKit.GIF.*` (format center `ckGIF` / `mffGIF`); the audio side is covered by the four basic audio support libraries and MiniAudioPortPascal.
+
+- Application frameworks: Z-MediaKit — audio/video container, playback and streaming framework (gathers H.264/H.265 video codecs + GIF + MP3/AAC/FLAC/Opus audio codecs, MP4/MKV/FLAC containers, native player, RTSP/RTMP): https://github.com/PassByYou888/Z-MediaKit ; MiniAudioPortPascal — application-level Pascal audio framework (unified MA.* stack with MiniAudio engine + four audio codecs): https://github.com/PassByYou888/MiniAudioPortPascal
+- Basic video support libraries: Z-H264 — pure Pascal H.264 Baseline codec: https://github.com/PassByYou888/Z-H264 ; Z-H265 — pure Pascal H.265/HEVC intra-IRAP codec: https://github.com/PassByYou888/Z-H265
+- Basic image support library: Z-GIF — pure Pascal GIF87a/89a codec (this repo): https://github.com/PassByYou888/Z-GIF
+- Basic audio support libraries (standalone, mutually independent): Z-MP3 — pure Pascal MP3 encoder/decoder: https://github.com/PassByYou888/Z-MP3 ; Z-AAC — pure Pascal AAC-LC encoder/decoder with ADTS and M4A: https://github.com/PassByYou888/Z-AAC ; Z-Flac — pure Pascal native FLAC encoder/decoder: https://github.com/PassByYou888/Z-Flac ; Z-Opus — pure Pascal CELT-only Opus and Ogg Opus: https://github.com/PassByYou888/Z-Opus
+- Build tool: Z-PasMake / pmmake — Pascal project generator and builder: https://github.com/PassByYou888/Z-PasMake
+
+## Keywords
+
+GIF, GIF87a, GIF89a, LZW, animation, encoder, decoder, palette quantisation, median cut, k-means, Floyd-Steinberg dithering, interlacing, transparency, delta frames, pure Pascal, Object Pascal, FPC, Lazarus, Delphi, Z-GIF, Z framework, MemoryRaster, TMRaster, GPLv3
