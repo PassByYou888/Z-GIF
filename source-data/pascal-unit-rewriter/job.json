@@ -1,0 +1,32 @@
+{
+  "schema": "pascal-unit-rewrite/v1",
+  "name": "Z-GIF",
+  "description": "Rename Z.MediaKit.GIF.* namespace to GIF.* across Z-GIF repository",
+  "source_dir": "G:\\Z-GIF",
+  "workspace_output": "X:\\Temp\\zgif_scb\\rewrite\\Z-GIF.OX2",
+  "model_output": "X:\\Temp\\zgif_scb\\rewrite\\Z-GIF_Model.OX2",
+  "units": [
+    {
+      "source": "G:\\Z-GIF\\src\\Z.MediaKit.GIF.Types.pas",
+      "new_name": "GIF.Types.pas"
+    },
+    {
+      "source": "G:\\Z-GIF\\src\\Z.MediaKit.GIF.LZW.pas",
+      "new_name": "GIF.LZW.pas"
+    },
+    {
+      "source": "G:\\Z-GIF\\src\\Z.MediaKit.GIF.Decoder.pas",
+      "new_name": "GIF.Decoder.pas"
+    },
+    {
+      "source": "G:\\Z-GIF\\src\\Z.MediaKit.GIF.Encoder.pas",
+      "new_name": "GIF.Encoder.pas"
+    },
+    {
+      "source": "G:\\Z-GIF\\src\\Z.MediaKit.GIF.pas",
+      "new_name": "GIF.pas"
+    }
+  ],
+  "symbols": [],
+  "custom": []
+}
