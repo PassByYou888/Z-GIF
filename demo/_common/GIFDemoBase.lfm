@@ -1,0 +1,197 @@
+object GIFDemoForm: TGIFDemoForm
+  Left = 240
+  Height = 800
+  Top = 180
+  Width = 1220
+  Caption = 'Z-GIF Demo'
+  ClientHeight = 800
+  ClientWidth = 1220
+  Font.CharSet = ANSI_CHARSET
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  LCLVersion = '4.8.0.0'
+  object FStack: TPanel
+    Left = 0
+    Height = 252
+    Top = 0
+    Width = 1220
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 252
+    ClientWidth = 1220
+    TabOrder = 0
+    object FHeader: TPanel
+      Left = 0
+      Height = 90
+      Top = 0
+      Width = 1220
+      Align = alTop
+      BevelOuter = bvNone
+      ClientHeight = 90
+      ClientWidth = 1220
+      TabOrder = 0
+      object FTitleLabel: TLabel
+        Left = 0
+        Height = 48
+        Top = 0
+        Width = 1220
+        Align = alTop
+        AutoSize = False
+        Caption = 'Z-GIF Demo'
+        Font.CharSet = ANSI_CHARSET
+        Font.Height = -26
+        Font.Name = 'Segoe UI'
+        Layout = tlCenter
+        ParentFont = False
+      end
+      object FSubTitleLabel: TLabel
+        Left = 0
+        Height = 38
+        Top = 48
+        Width = 1220
+        Align = alTop
+        AutoSize = False
+        Caption = 'Z-GIF demo suite - designer layout for every demo'
+        Layout = tlCenter
+      end
+    end
+    object FBriefPanel: TPanel
+      Left = 0
+      Height = 94
+      Top = 90
+      Width = 1220
+      Align = alTop
+      BevelOuter = bvNone
+      ClientHeight = 94
+      ClientWidth = 1220
+      TabOrder = 1
+      object FBriefLabel: TLabel
+        Left = 0
+        Height = 94
+        Top = 0
+        Width = 1220
+        Align = alClient
+        AutoSize = False
+        Caption = 'Purpose and click path are filled by each demo at runtime.'
+        WordWrap = True
+      end
+    end
+    object FControlPanel: TPanel
+      Left = 0
+      Height = 66
+      Top = 184
+      Width = 1220
+      Align = alTop
+      BevelOuter = bvNone
+      ClientHeight = 66
+      ClientWidth = 1220
+      TabOrder = 2
+      object FBtnAction1: TButton
+        Left = 12
+        Height = 46
+        Top = 10
+        Width = 250
+        Caption = 'Run All Checks'
+        TabOrder = 0
+      end
+      object FBtnAction2: TButton
+        Left = 272
+        Height = 46
+        Top = 10
+        Width = 250
+        Caption = 'Secondary Action'
+        TabOrder = 1
+        Visible = False
+      end
+      object FBtnAction3: TButton
+        Left = 532
+        Height = 46
+        Top = 10
+        Width = 250
+        Caption = 'Tertiary Action'
+        TabOrder = 2
+        Visible = False
+      end
+    end
+  end
+  object FStatusPanel: TPanel
+    Left = 0
+    Height = 34
+    Top = 766
+    Width = 1220
+    Align = alBottom
+    ClientHeight = 34
+    ClientWidth = 1220
+    TabOrder = 1
+    TabStop = True
+    object FStatusLabel: TLabel
+      Left = 1
+      Height = 32
+      Top = 1
+      Width = 1218
+      Align = alClient
+      AutoSize = False
+      Caption = 'Ready.'
+      Layout = tlCenter
+    end
+  end
+  object FMemo: TMemo
+    Left = 0
+    Height = 514
+    Top = 252
+    Width = 560
+    Align = alClient
+    Font.CharSet = ANSI_CHARSET
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    Lines.Strings = (
+      'FMemo'
+    )
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssAutoBoth
+    TabOrder = 2
+    WordWrap = False
+  end
+  object FPreviewHost: TPanel
+    Left = 560
+    Height = 514
+    Top = 252
+    Width = 660
+    Align = alRight
+    ClientHeight = 514
+    ClientWidth = 660
+    TabOrder = 3
+    Visible = False
+    object FPreviewCaptionLabel: TLabel
+      Left = 1
+      Height = 32
+      Top = 1
+      Width = 658
+      Align = alTop
+      Alignment = taCenter
+      AutoSize = False
+      Caption = 'Preview'
+      Layout = tlCenter
+    end
+    object FPreviewClientPanel: TPanel
+      Left = 1
+      Height = 480
+      Top = 33
+      Width = 658
+      Align = alClient
+      BevelOuter = bvNone
+      TabOrder = 0
+      object FPreviewImage: TImage
+        Left = 0
+        Height = 480
+        Top = 0
+        Width = 658
+        Align = alClient
+        Center = True
+        Proportional = True
+        Stretch = True
+      end
+    end
+  end
+end

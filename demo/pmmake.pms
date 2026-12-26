@@ -1,0 +1,37 @@
+# ===========================================================================
+# Z-GIF demo build script (Pascal Make / pmmake)
+#
+#   pmmake demo\pmmake.pms --build --mode=Release
+#
+# Discovers every demo main source under this folder (.lpr -> .lpi,
+# .dpr -> .dproj), generates or corrects the project file beside it, and
+# builds it with lazbuild / msbuild.  Every path is relative to this script's
+# folder, so a copy of the repository builds wherever it is placed.
+# ===========================================================================
+
+defaults begin
+  # All demos in this repository are LCL forms apps that inherit the shared
+  # designer shell in _common\GIFDemoBase.lfm.
+  kind        = lcl;
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+
+  # The GIF codec sources live in ..\src, the Z base/raster dependency
+  # closure lives in ..\dep.  Relative to each demo's .lpi these become
+  # "..", "..\src" and "..\dep".
+  unitpath    = '.', '_common', '..\src', '..\dep';
+  emitpaths   = off;
+  scan        = off;
+end
+
+discover '.' begin
+  depth    = 2;
+  kinds    = both;
+  missing  = generate;
+  existing = correct;
+  kind     = lcl;
+  output   = 'Binary';
+  intdir   = '..\Temp\dcu\${project}';
+end
