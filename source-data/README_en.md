@@ -2,12 +2,12 @@
 
 > Chinese version: [README.md](README.md) | English version: [README_en.md](README_en.md)
 
-This directory keeps the input files actually used when the GIF codec code from the Z master library was organised into this repository, for audit and reproduction. It is a **build record**, so the files keep the absolute paths used at the time; the repository body (root README, `llms.txt`, `dep\README*`) does not contain absolute paths.
+This directory keeps the input files actually used when the GIF codec code from the Z master library was organised into this repository, for audit and reproduction. Since 2026-12-27 the GIF mother library has been moved out of the mother `<core-lib>\MediaKit` into its own `<core-lib>\Z-GIF` library, so `Z-GIF.code_cfg` and `job.json` now point to `<core-lib>\Z-GIF` -> `<repos>\Z-GIF` (the original pre-move paths are kept in the notes below). It is a **build record**, so the files keep the absolute paths used at the time; the repository body (root README, `llms.txt`, `dep\README*`) does not contain absolute paths.
 
 ## File list
 
 - **`codebuilder\Z-GIF.code_cfg`** — CodeBuilder (SourceCodeBuilderTool) export configuration with 3 rules:
-  - Rule_1: export the 5 GIF units (`Z.MediaKit.GIF*.pas`) from the mother Z-MediaKit library to `src\`;
+  - Rule_1: export the 5 GIF units (`Z.MediaKit.GIF*.pas`) from the mother library at `<core-lib>\Z-GIF` to `src\` (before the move it was `<core-lib>\MediaKit`);
   - Rule_2: export the raster library closure (`Z.MemoryRaster*`, `Z.Agg.*`, `Z.JLS.*`, `Z.DrawEngine.pas` and the built-in font resource `MemoryRaster_DefaultFont.RES` under `X:\Render`) to `dep\`;
   - Rule_3: export the Z base library closure (`Z.Core`, `Z.PascalStrings`, `Z.UnicodeMixedLib`, `Z.MemoryStream`, `Z.Geometry*`, `Z.Status`, `Z.Json`, `Z.ZDB2`, `Z.Cipher`, `Z.AES`, `Z.MD5` + 2 `.obj` files, etc.) to `dep\`.
   - The template's Rule_4 (export demo from a demo drive) is **not used here and was removed**: the three demos (`demo\_common`, `_001`, `_002`, `_003`) and the self-check `tests\gif_selfcheck.pas` were written natively inside the repository; there is no mother-demo export step.
@@ -16,7 +16,7 @@ This directory keeps the input files actually used when the GIF codec code from 
 
 ## Original absolute paths and rerun preconditions
 
-- The source directories in `Z-GIF.code_cfg` point to the mother `<core-lib>\MediaKit` (GIF units), `<core-lib>\Render` (raster closure) and `<core-lib>` (base closure); the destination points to `<repos>\Z-GIF`. `job.json`'s `source_dir` points to `<repos>\Z-GIF`, `workspace_output` / `model_output` to `<temp>\zgif_scb\rewrite\`, and `units[].source` to the pre-rename `<repos>\Z-GIF\src\Z.MediaKit.GIF.*`.
+- The source directories in `Z-GIF.code_cfg` point to the mother `<core-lib>\Z-GIF` (GIF units; `<core-lib>\MediaKit` before the move), `<core-lib>\Render` (raster closure) and `<core-lib>` (base closure); the destination points to `<repos>\Z-GIF`. `job.json`'s `source_dir` points to `<repos>\Z-GIF`, `workspace_output` / `model_output` to `<temp>\zgif_scb\rewrite\`, and `units[].source` to the pre-rename `<repos>\Z-GIF\src\Z.MediaKit.GIF.*`.
 - These paths are drive-letter mappings of the build machine (CPU environment): `<core-lib>` is the Z core library share, `<repos>` the Git repository share, `<temp>` a scratch directory. Adjust them to your mount points before rerunning.
 - **It cannot be rerun as-is on the current tree**: `src\` already contains `GIF.*` and the `Z.MediaKit.GIF.*` files no longer exist, so running `job.json` directly will fail or do nothing. The correct reproduction order is:
   1. export into a clean folder with `codebuilder\Z-GIF.code_cfg` (`src\` receives `Z.MediaKit.GIF*.pas` with `{$I ..\dep\Z.Define.inc}` written by CodeBuilder; `dep\` receives 302 dependency files + `Z.Define.inc`);
