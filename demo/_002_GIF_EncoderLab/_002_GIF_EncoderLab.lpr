@@ -9,11 +9,14 @@ uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Interfaces, Forms, LCLProc,
   _002_GIF_EncoderLabForm;
+{$R *.res}
 
 var
   DemoForm: TGIFEncoderLabForm;
 
 begin
+  RequireDerivedFormResource := True;
+  Application.Scaled := True;
   Application.Initialize;
   Application.Title := 'Z-GIF Demo';
   Application.MainFormOnTaskbar := True;

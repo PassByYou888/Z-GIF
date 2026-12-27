@@ -8,6 +8,7 @@ object GIFDemoForm: TGIFDemoForm
   ClientWidth = 1220
   Font.CharSet = ANSI_CHARSET
   Font.Height = -16
+  Font.Quality = fqCleartypeNatural
   Font.Name = 'Segoe UI'
   LCLVersion = '4.8.0.0'
   object FStack: TPanel
@@ -40,6 +41,7 @@ object GIFDemoForm: TGIFDemoForm
         Caption = 'Z-GIF Demo'
         Font.CharSet = ANSI_CHARSET
         Font.Height = -26
+        Font.Quality = fqCleartypeNatural
         Font.Name = 'Segoe UI'
         Layout = tlCenter
         ParentFont = False
@@ -143,6 +145,7 @@ object GIFDemoForm: TGIFDemoForm
     Align = alClient
     Font.CharSet = ANSI_CHARSET
     Font.Height = -16
+    Font.Quality = fqCleartypeNatural
     Font.Name = 'Consolas'
     Lines.Strings = (
       'FMemo'
