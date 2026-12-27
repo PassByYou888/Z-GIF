@@ -1,5 +1,5 @@
 [__Options]
-Output_Path=G:\Z-GIF
+Output_Path=R:\Z-GIF
 Linux_Mode=False
 Header_Mode=auto
 Line_Ending=crlf
@@ -18,7 +18,7 @@ Write_Include_Path=False
 [Rule_1]
 Index=0
 Enabled=True
-Directory=X:\MediaKit
+Directory=X:\Z-GIF
 Filter=Z.MediaKit.GIF*.pas
 Include_Sub=False
 Dest=\src
