@@ -41,6 +41,8 @@ fpc -Mdelphi -O1 -Fusrc -Fudep -FUbuild/units -FEbuild/out tests/gif_selfcheck.p
 
 ## 最近一次实测
 
-- **Windows x64，FPC 3.2.2**：`src` + `dep` + `tests` 编译通过，`gif_selfcheck.exe` 41 项全部 PASS（含 `GIF_SAMPLES_DIR` 外部样本），0 FAIL，exit 0。
+- **Windows x64，FPC 3.2.2**：`src` + `dep` + `tests` 编译通过，`gif_selfcheck.exe` 41 项全部 PASS（含 `GIF_SAMPLES_DIR` 外部样本），0 FAIL，exit 0；无外部样本复跑为 29 PASS / 0 FAIL / 3 SKIP。
+- **Windows x86（Win32），FPC 3.2.2（`-Pi386 -Twin32`）**：编译通过，`gif_selfcheck` 29 PASS / 0 FAIL / 3 SKIP，exit 0。
+- **Windows x64 / Win32，Delphi 37（dcc64 / dcc32）**：`src` + `dep` 编译通过（`-U` 需加 `src;dep` 与 Delphi RTL 的 `lib\Win64\release` 或 `lib\Win32\release`，并带 `-NS` 命名空间列表）；`gif_selfcheck` 29 PASS / 0 FAIL / 3 SKIP，exit 0；另控制台校验程序（精确调色板单图编码→嗅探→`GIFInfo`→逐像素回读）3 PASS / 0 FAIL，exit 0。
 - **Linux x86_64，FPC 3.2.2**：`src` + `dep` 编译通过（`fpcres` 加入 PATH），`gif_selfcheck` 29 PASS / 0 FAIL（外部样本 3 项 SKIP，因未设置 `GIF_SAMPLES_DIR`），exit 0；生成的 9 个 GIF 输出经 Pillow 打开校验，尺寸/帧数/循环次数与预期一致。
-- **Delphi 37（dcc64 / dcc32）**：`src` + `dep` 编译通过；控制台校验程序（精确调色板单图编码→嗅探→`GIFInfo`→逐像素回读）3 PASS / 0 FAIL，exit 0。
+- **FreeBSD x86_64 / macOS x86_64 / macOS arm64，FPC 3.3.1 交叉编译器**：编译与链接通过，分别产出 ELF 64-bit FreeBSD x86-64、Mach-O 64-bit x86_64、Mach-O 64-bit arm64 可执行文件（L2 编译级验证，未在目标系统运行）。
