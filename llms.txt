@@ -140,7 +140,7 @@ Dependencies (`dep\`): Z-framework base (`Z.Core`, `Z.PascalStrings`, `Z.UPascal
 - GIF palette is at most 256 colours with 1-bit transparency, so photographic sources show visible banding; dithering trades PSNR for smoother gradients.
 - `OptimizeFrames` writes 1×1 transparent frames for identical frames; a few older decoders handle their delay differently (common GIF ecosystem behaviour).
 - Pure-Pascal single-threaded encoding; very large canvases or thousands of frames should be benchmarked.
-- Linux x86_64 verified for library units and console self-check only; LCL GUI demos not built there; macOS / ARM / mobile and Delphi LCL untested.
+- Linux x86_64 verified for library units and console self-check only; LCL GUI demos not built there. Multi-platform compile matrix: Delphi 37 dcc64/dcc32 and FPC 3.2.2 Win32/Win64/Linux compile and run gif_selfcheck (29 PASS / 0 FAIL / 3 SKIP without external samples); FPC 3.3.1 cross-compile links FreeBSD x86_64, macOS x86_64 and macOS arm64 (compile/link only, not run). Mobile and Delphi LCL untested.
 - `dep\` is a fixed dependency closure snapshot, not a general Z-framework SDK; modifying it is not recommended.
 - Most GIF/LZW patents have expired; the repository license grants no patent rights; no FTO analysis provided.
 
